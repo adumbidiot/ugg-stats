@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS match_summary (
     user_id INTEGER NOT NULL,
     match_id INTEGER NOT NULL,
     queue_type TEXT NOT NULL,
+    role TEXT NOT NULL,
     win INTEGER NOT NULL CHECK (win IN (0, 1)),
     kills INTEGER NOT NULL,
     deaths INTEGER NOT NULL,
@@ -54,6 +55,7 @@ INSERT OR REPLACE INTO match_summary (
     user_id,
     match_id,
     queue_type,
+    role,
     win,
     kills,
     deaths,
@@ -64,6 +66,7 @@ INSERT OR REPLACE INTO match_summary (
     :user_id,
     :match_id,
     :queue_type,
+    :role,
     :win,
     :kills,
     :deaths,
@@ -89,6 +92,7 @@ SELECT
     user_id,
     match_id,
     queue_type,
+    role,
     win,
     kills,
     deaths,
@@ -135,6 +139,7 @@ class MatchSummary:
     user: User
     match_id: int
     queue_type: str
+    role: str
     win: bool
     kills: int
     deaths: int
@@ -148,6 +153,7 @@ class MatchSummary:
             user=User(name=value.riot_user_name, tag=value.riot_tag_line),
             match_id=value.match_id,
             queue_type=value.queue_type,
+            role=value.role,
             win=value.win,
             kills=value.kills,
             deaths=value.deaths,
@@ -227,6 +233,7 @@ class Database:
                     "user_id": match_summary.user.id,
                     "match_id": match_summary.match_id,
                     "queue_type": match_summary.queue_type,
+                    "role": match_summary.role,
                     "win": match_summary.win,
                     "kills": match_summary.kills,
                     "deaths": match_summary.deaths,
@@ -278,6 +285,7 @@ class Database:
                     match_id=row["match_id"],
                     queue_type=row["queue_type"],
                     win=row["win"],
+                    role=row["role"],
                     kills=row["kills"],
                     deaths=row["deaths"],
                     assists=row["assists"],

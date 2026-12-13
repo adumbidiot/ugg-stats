@@ -11,4 +11,5 @@ wheels/
 
 # User
 database.db
+database.db.bk
 users.txt

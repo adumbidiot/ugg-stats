@@ -93,6 +93,7 @@ def get_stats_for_user(
     skip_games_with_user: User | None = None,
     stats_test_user: User | None = None,
     all_match_types: bool = False,
+    exclude_role: str | None = None,
 ) -> Stats:
     data_map = dict()
     stats = Stats(df=pd.DataFrame())
@@ -110,6 +111,8 @@ def get_stats_for_user(
             )
 
         if skip_games_with_user is not None and summary.has_user(skip_games_with_user):
+            continue
+        if summary.role == exclude_role:
             continue
 
         if summary.win:
@@ -161,6 +164,7 @@ def main(
     stats_test_user: str | None = None,
     stats_test_user_alpha: float = 0.05,
     all_match_types: bool = False,
+    exclude_role: str | None = None,
     # seasons: list[str] = [],
 ) -> None:
     user = parse_formatted_name(formatted_name)
@@ -186,6 +190,7 @@ def main(
             skip_games_with_user_parsed,
             stats_test_user_parsed,
             all_match_types,
+            exclude_role=exclude_role,
         )
 
     stats.df["Win %"] = stats.df["Win %"].round(decimals=3)

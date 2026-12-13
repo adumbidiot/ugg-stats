@@ -1,6 +1,6 @@
 import time
 from dataclasses import dataclass
-from enum import Enum
+from enum import Enum, StrEnum
 from typing import Iterator
 
 import dacite
@@ -120,12 +120,22 @@ def user_is_in_team(team: list[TeamPlayer], user_name: str, user_tag_line: str) 
     return False
 
 
+class Role(StrEnum):
+    Top = "top"
+    Jungle = "jungle"
+    Middle = "middle"
+    Bottom = "bottom"
+    Support = "support"
+    Arena = "arena"
+
+
 @dataclass
 class MatchSummary:
     riot_user_name: str
     riot_tag_line: str
     match_id: int
     queue_type: str
+    role: Role
     win: bool
     kills: int
     deaths: int
@@ -153,7 +163,7 @@ class PlayerMatchSummaries:
 def graphql_request(
     session: Session[Response], operation: str, query: str, variables: dict[str, object]
 ) -> dict[str, object]:
-    for i in range(3):
+    for i in range(4):
         if i > 0:
             time.sleep(2**i)
 
@@ -163,7 +173,7 @@ def graphql_request(
             impersonate="chrome",
         )
 
-        if response.status_code in {500, 502, 503}:
+        if response.status_code in {429, 500, 502, 503}:
             continue
 
         break
@@ -223,6 +233,15 @@ SEASON_ID_MAP = {
     Season.Season16: 26,
 }
 
+ROLE_MAP = {
+    1: "jungle",
+    2: "support",
+    3: "bottom",
+    4: "top",
+    5: "middle",
+    6: "arena",
+}
+
 
 def fetch_match_summaries(
     session: Session[Response],
@@ -257,6 +276,17 @@ def fetch_match_summaries(
     assert isinstance(summaries, dict)
     assert all(isinstance(value, str) for value in summaries.keys())
     assert all(isinstance(value, object) for value in summaries.values())
+
+    match_summaries: object = summaries["matchSummaries"]  # ty: ignore
+    assert isinstance(match_summaries, list)
+    for summary in match_summaries:
+        assert isinstance(summary, dict)
+
+        role: object = summary["role"]  # ty: ignore
+        assert isinstance(role, int)
+
+        role_str = ROLE_MAP[role]
+        summary["role"] = Role(role_str)  # ty: ignore
 
     value = dacite.from_dict(
         PlayerMatchSummaries, summaries, dacite.Config(convert_key=to_camel_case)
